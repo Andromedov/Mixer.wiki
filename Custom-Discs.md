@@ -1,4 +1,4 @@
-# Getting Started: Custom Discs
+# Custom Discs
 
 The main feature of Mixer is "burning" audio from the web onto in-game music discs.
 
