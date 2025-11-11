@@ -1,7 +1,7 @@
 ### Navigation
 * [Home](Home)
 * [Installation & Config](Installation-and-Configuration)
-* [Custom Discs](Getting-Started-Custom-Discs)
+* [Custom Discs](Custom-Discs)
 * [Commands](Commands)
 * [Advanced Features](Advanced-Features)
 * [Redstone & Automation](Redstone-Automation)
