@@ -8,7 +8,7 @@ The main command is `/mixer burn`.
 
 * **Command:** `/mixer burn <url>`
 * **Permission:** `mixer.command.burn`
-* **What it does:** This command takes the URL you provide and "burns" it onto the music disc you are currently holding in your main hand [cite: 1032-1033, 1036].
+* **What it does:** This command takes the URL you provide and "burns" it onto the music disc you are currently holding in your main hand.
 * **Metadata:** The plugin will fetch the song's title and author (e.g., from YouTube) and apply it as the disc's name.
 
 ### Supported Sources
@@ -19,7 +19,7 @@ You can burn links from many sources, including:
 * Bandcamp
 * Twitch streams
 * Vimeo
-* Direct HTTP links to `.mp3` files, etc.
+* Direct HTTP(S) links to `.mp3` files, etc.
 
 ## 2. Playing a Disc
 
