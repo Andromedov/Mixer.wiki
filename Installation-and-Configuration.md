@@ -4,7 +4,7 @@
 
 1.  Ensure you have a PaperMC server (or a compatible fork).
 2.  Install the **[Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat)** plugin. Mixer **will not work** without it.
-3.  Download the latest `Mixer-x.x.x.jar` from the [Releases](https://github.com/Andromedov/Mixer/releases) page.
+3.  Download the latest `Mixer-2.x.x-all.jar` either from the [Releases](https://github.com/Andromedov/Mixer/releases) page or from the [Modrinth](https://modrinth.com/plugin/mixer-reloaded).
 4.  Place the JAR file into your server's `/plugins` folder.
 5.  Restart your server.
 
