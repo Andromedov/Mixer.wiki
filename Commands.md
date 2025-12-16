@@ -6,6 +6,17 @@ All commands are sub-commands of `/mixer`.
 * **Permission:** `mixer.command.burn`
 * **Description:** "Burns" a given URL onto the music disc you are holding. This saves the URL to the disc's metadata and sets its display name to the track's title/author.
 
+## `/mixer speaker`
+
+* **Permission:** mixer.command.speaker
+* **Description:** Gives you a Portable Speaker item.
+* **Usage:**
+  * **Right-click** the speaker to open the control GUI.
+  * Insert a custom disc into the GUI slot.
+  * Press **Start (Green)** to play music that follows you.
+  * Press **Stop (Red)** to stop playback.
+  * *Note*: Dropping the active speaker item will automatically stop the music.
+
 ## `/mixer link [jukebox_coords]`
 * **Permission:** `mixer.command.link`
 * **Description:** Links a Jukebox to a new "speaker" location. Stand where you want the speaker to be, and point the command at the Jukebox you want to link. You can link multiple speakers to one Jukebox.
