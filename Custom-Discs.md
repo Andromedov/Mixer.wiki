@@ -26,12 +26,11 @@ You can burn links from many sources, including:
 Playing a custom disc is easy.
 
 1.  Hold the custom disc you just burned.
-2.  **Right-click** on a Jukebox. The plugin will intercept this, cancel the "vanilla" disc action, and start streaming the audio from your URL.
+2.  Either **Right-click** on a Jukebox or use a **Portable Speaker**.
 3.  All players nearby with Simple Voice Chat will hear the music.
 
 ## 3. Controlling Playback
 
 * **Stop (Method 1):** **Left-click** the Jukebox.
 * **Stop (Method 2):** **Right-click** the *already-playing* Jukebox (with an empty hand or any item). The plugin will stop the playback.
-
-This makes the Jukebox act like a toggle switch.
+* **Stop (Method 3):** If you used **Portable Speaker**, either just drop the item, or open the gui & press the **Stop** button.
