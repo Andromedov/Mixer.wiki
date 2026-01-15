@@ -8,7 +8,7 @@
 4.  Place the JAR file into your server's `/plugins` folder.
 5.  Restart your server.
 
-The plugin will generate a `config.yml` and a `data.yml` file, along with a `lang` folder.
+The plugin will generate a `config.yml` and a `database.db` file, along with a `lang` folder.
 
 ## `config.yml`
 
@@ -23,6 +23,25 @@ This file is for server admin settings.
 # Set the default language for the plugin.
 # Supported: "en", "uk"
 lang: "en"
+
+# ===========================================
+# SYSTEM SETTINGS
+# ===========================================
+system:
+  # Debug level for console logging.
+  # "NONE"    - Suppress errors (not recommended).
+  # "WARNING" - (Default) Print error messages without stack traces.
+  # "ALL"     - Print full stack traces (useful for dev/debugging).
+  debugLevel: "WARNING"
+
+# ===========================================
+# UPDATE NOTIFIER
+# ===========================================
+updateNotifier:
+  # Check for updates on startup and display in the console?
+  enabled: true
+  # Notify players with 'mixer.update-notify' permission (and OPs) on join?
+  on-join: true
 
 # ===========================================
 # PLUGIN SETTINGS
@@ -47,7 +66,7 @@ mixer:
 # AUDIO SETTINGS | CHANGE ONLY OF YOU KNOW WHAT YOU'RE DOING
 # ===========================================
   audio:
-    # Sample rate (Hz). 48000 is standard.
+    # Sample rate (Hz). 48,000 is the standard.
     sampleRate: 48000
     # Buffer size
     bufferSize: 960
@@ -67,6 +86,6 @@ portableSpeakers:
   portableSpeakerItemMaterial: "NOTE_BLOCK"
 ```
 
-## `data.yml`
+## `database.db`
 
-This file is **not** for manual editing. The plugin uses it to store a list of currently playing Jukeboxes.
+This file is **not** for manual editing.

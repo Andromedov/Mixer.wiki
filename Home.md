@@ -9,5 +9,5 @@ This plugin transforms standard Jukeboxes into a complete audio system, supporti
 * [Installation & Configuration](Installation-and-Configuration)
 * [Custom Discs](Custom-Discs)
 * [All Commands](Commands)
-* [Advanced Features (Speakers & DSP)](Advanced-Features)
+* [Advanced Features (Speakers, DSP & Placeholders)](Advanced-Features)
 * [Redstone & Automation](Redstone-Automation)
