@@ -146,3 +146,156 @@ audio sources is thread-safe. Collections returned by the API are immutable snap
 
 Portable players are also available through `createPortablePlayer`,
 `findPortablePlayer`, and `stopPortablePlayer`.
+
+## Moderated private discs
+
+Mixer 2.3.0 exposes two APIs intended for approval workflows:
+
+- `MixerApi.discs()` probes sources and creates or reads Mixer disc items.
+- `MixerApi.playbackPolicies()` controls whether a physical disc may play.
+
+Discord requests, moderation state, persistence, and economy transactions belong to
+the addon. Mixer does not depend on a Discord library or Vault.
+
+### 1. Probe a submission
+
+`probe` resolves addon protocols and Cobalt sources, loads the first selected track,
+and returns the original stable source with its metadata. It always completes
+asynchronously and does not create an item.
+
+```java
+MixerApi mixer = MixerApi.get();
+
+mixer.discs().probe(submittedUrl).whenComplete((disc, error) -> {
+    if (error != null) {
+        // Mark the request as invalid and notify the player later on the main thread.
+        return;
+    }
+
+    // Persist the pending request before sending the Discord message.
+    // This callback is asynchronous: database and Discord I/O are allowed here,
+    // but Bukkit ItemStack, inventory, world, and player APIs are not.
+    pendingRepository.save(requestId, playerId, disc);
+    discordModeration.sendRequest(requestId, disc.track().orElseThrow());
+});
+```
+
+Discord Accept/Reject buttons should carry an opaque request ID rather than a raw URL.
+Verify the Discord interaction signature or bot token, make decisions idempotent, and
+persist the moderator ID and decision time.
+
+### 2. Create the approved item
+
+Use a stable addon-owned source such as `private:<request-id>`. Store the approved
+original URL in the addon's database and resolve it only during playback. This avoids
+putting private or expiring URLs into item PDC and lets policies recognize the source
+even when no ItemStack is available during server restore.
+
+```java
+Bukkit.getScheduler().runTask(this, () -> {
+    MixerDisc approved = new MixerDisc(
+            "private:" + requestId,
+            pendingDisc.track()
+    );
+
+    ItemStack template = new ItemStack(Material.MUSIC_DISC_13);
+    ItemStack item = MixerApi.get().discs().createDisc(template, approved);
+
+    item.editMeta(meta -> meta.getPersistentDataContainer().set(
+            new NamespacedKey(this, "private_owner"),
+            PersistentDataType.STRING,
+            ownerId.toString()
+    ));
+
+    // Give it to an online player or persist it for delivery on their next login.
+    owner.getInventory().addItem(item);
+});
+```
+
+`createDisc` clones the template and never modifies the input. It and `readDisc` must
+run on the Bukkit main thread. Newly created discs preserve source, title, author, URI,
+duration, and stream metadata. `readDisc` can also read older Mixer discs, but their
+track metadata may be absent.
+
+### 3. Resolve the private source
+
+Register a resolver that accepts only approved IDs. Resolver methods run off the main
+thread, so a database lookup is allowed.
+
+```java
+context.registerSourceResolver(new MixerAudioSourceResolver() {
+    @Override
+    public String id() {
+        return "private-disc";
+    }
+
+    @Override
+    public boolean supports(String source) {
+        return source.startsWith("private:");
+    }
+
+    @Override
+    public String resolve(String source) {
+        String requestId = source.substring("private:".length());
+        return approvedRepository.findPlayableUrl(requestId)
+                .orElseThrow(() -> new IllegalStateException("Disc is not approved"));
+    }
+});
+```
+
+### 4. Enforce ownership
+
+Playback policies cover jukebox interaction, portable speakers, redstone playlists,
+and server restore. Policies are synchronous and fail closed when they throw. They
+must use an in-memory cache and must not call Discord, Vault, HTTP, or a database.
+
+```java
+context.registerPlaybackPolicy(new MixerPlaybackPolicy() {
+    @Override
+    public String id() {
+        return "private-disc-owner";
+    }
+
+    @Override
+    public int priority() {
+        return 100;
+    }
+
+    @Override
+    public MixerPlaybackDecision evaluate(MixerPlaybackRequest request) {
+        if (!request.source().startsWith("private:")) {
+            return MixerPlaybackDecision.allow();
+        }
+
+        String requestId = request.source().substring("private:".length());
+        UUID ownerId = ownershipCache.get(requestId);
+        boolean allowed = ownerId != null && request.actor()
+                .map(player -> player.getUniqueId().equals(ownerId)
+                        || player.hasPermission("privateplates.admin"))
+                .orElse(false);
+
+        return allowed
+                ? MixerPlaybackDecision.allow()
+                : MixerPlaybackDecision.deny(Component.text("This disc is private."));
+    }
+});
+```
+
+An absent actor means redstone automation or server restore. The example denies private
+playback in both cases. Programmatic `MixerAudioPlayer.load` calls are trusted addon
+operations and do not represent a physical disc, so an addon must authorize those calls
+itself.
+
+### 5. Optional Vault payment
+
+Keep payment policy in the addon and make the chosen point explicit:
+
+- Charge on submission and refund on rejection or technical failure; or
+- Charge on approval immediately before creating/delivering the disc.
+
+Check for both Vault and an economy provider. Run economy and Bukkit operations on the
+main thread, record a unique transaction state before acting, and make Discord button
+retries idempotent so one request cannot be charged or delivered twice.
+
+All source-resolver and playback-policy registrations made through `MixerAddonContext`
+are automatically removed when the addon plugin is disabled.
