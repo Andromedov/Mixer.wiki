@@ -1,46 +1,54 @@
 # Advanced Features
 
-Mixer is more than just a disc player. Here are its advanced audio features.
-
 ## Portable Speaker
 
-Take your music on the go! The **Portable Speaker** lets you become the source of the audio.
+1. Run `/mixer speaker` with `mixer.command.speaker`.
+2. Right-click the generated speaker item to open its control GUI.
+3. Insert a custom disc and use the green control to start playback.
+4. Open the DSP controls with the amethyst-shard button.
 
-1. Obtain a speaker with `/mixer speaker`.
-1. **Right-click** the speaker item to open the **Control GUI**.
-1. Insert a disc and press the **Green Start Button**.
-1. You can also access audio effects directly from this GUI by clicking the Amethyst Shard.
+The material and listening range are configured under `portableSpeakers`. Playback
+stops if the active speaker is dropped, moved into an unsupported inventory, placed in
+an item frame or armor stand, or otherwise leaves the owning player's control.
 
 ## Audio Effects (DSP)
 
-You can apply digital audio effects to Jukeboxes to change how the music sounds.
+Mixer supports these effects for jukebox and portable playback:
 
-### Visual DSP Manager (GUI)
-You don't need to remember commands!
-* **Sneak + Right-Click** on any active Mixer Jukebox to open the **DSP GUI**.
-* From here you can adjust Volume (Gain), Filters, and Effects using a visual interface.
+- Gain: changes the overall amplitude.
+- High-pass filter: removes frequencies below the cutoff.
+- Low-pass filter: removes frequencies above the cutoff.
+- Flanger: applies a modulated short delay.
 
-### Available Effects
-* **Gain:** Increases or decreases volume (Global multiplier).
-* **HighPass Filter:** Cuts bass frequencies (Makes it sound "tinny" or like a radio).
-* **LowPass Filter:** Cuts treble frequencies (Makes it sound "muffled" or like it's behind a wall).
-* **Flanger:** A sweeping "jet plane" sound effect.
+Sneak and right-click a jukebox with an empty main hand to open the visual DSP manager.
+The same effects can be configured with [`/mixer dsp`](Commands#dsp-commands) or through
+the [Addon API](Addon-API).
 
-## PlaceholderAPI Support
+## Linked speaker locations
 
-Mixer supports PlaceholderAPI to display information on scoreboards or chat.
+`/mixer link <jukebox>` adds the player's current position as a remote output for that
+jukebox. Once a jukebox has linked locations, new playback sessions use those locations
+as their audio sources. Run the command again from another position to add another output.
 
-| Placeholder              | Description                                              |
-|:-------------------------|:---------------------------------------------------------|
-| `%mixer_status%`         | Returns `playing` or `stopped`.                          |
-| `%mixer_current_song%`   | The title of the current track.                          |
-| `%mixer_current_artist%` | The author/artist of the current track.                  |
-| `%mixer_current_url%`    | The source URL of the track.                             |
-| `%mixer_current_source%` | Returns `portable`, `target_block`, `nearby`, or `none`. |
+## PlaceholderAPI
 
-## Speaker System (Linking)
-By default, audio plays from the Jukebox block. You can use the `/mixer link` command to make a single Jukebox output audio from multiple locations at once.
+PlaceholderAPI is optional. Mixer resolves the track relevant to each player in this
+order: the player's portable speaker, the jukebox they are looking at within six blocks,
+then the nearest active jukebox within 32 blocks.
 
-1.  Place your Jukebox. This is your "source".
-2.  Go to the location where you want a "speaker" (e.g., in the ceiling).
-3.  Look at the Jukebox and run `/mixer link [jukebox_coords]`.
+| Placeholder | Result |
+|:--|:--|
+| `%mixer_status%` | `playing` or `stopped` |
+| `%mixer_current_song%` | Current track title |
+| `%mixer_current_artist%` | Current track author or artist |
+| `%mixer_current_url%` | URI reported by the loaded track |
+| `%mixer_source_type%` | `portable`, `target_block`, `nearby`, or `none` |
+
+Track-specific placeholders return an empty string when no relevant track is playing.
+Unknown placeholder parameters return no value.
+
+## Addons
+
+Separate Paper plugins can register custom source protocols, manage addon lifecycle,
+control jukebox or portable players, inspect current tracks, and change DSP settings.
+See the [Addon API guide](Addon-API).

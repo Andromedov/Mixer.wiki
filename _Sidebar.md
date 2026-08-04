@@ -5,3 +5,4 @@
 * [Commands](Commands)
 * [Advanced Features](Advanced-Features)
 * [Redstone & Automation](Redstone-Automation)
+* [Addon API](Addon-API)
