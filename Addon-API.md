@@ -13,7 +13,9 @@ Until the API artifact is published to a remote Maven repository, install the cu
 checkout into Maven Local:
 
 ```shell
-./gradlew :api:publishToMavenLocal
+git clone https://github.com/Andromedov/Mixer.git
+cd Mixer
+gradlew :api:publishToMavenLocal
 ```
 
 Then configure the addon project:
